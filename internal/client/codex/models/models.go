@@ -173,6 +173,17 @@ func buildCodexClientModelsWithToolCapabilities(models []map[string]any, provide
 		result = append(result, entry)
 	}
 
+	// Modern Codex rejects gateway catalogs over 1 MiB. Keep the canonical
+	// template and omit only byte-identical legacy copies on these clients.
+	if cmp, ok := compareDottedVersions(clientVersion, "0.177.1"); ok && cmp >= 0 {
+		for _, entry := range result {
+			messages, _ := entry["model_messages"].(map[string]any)
+			base, _ := entry["base_instructions"].(string)
+			if base != "" && messages["instructions_template"] == base && base != codexClientFallbackInstructions {
+				delete(entry, "base_instructions")
+			}
+		}
+	}
 	applyCodexClientNonTemplatePriorities(result, templates)
 
 	sort.SliceStable(result, func(i, j int) bool {
