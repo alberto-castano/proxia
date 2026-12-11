@@ -3,6 +3,7 @@ package models
 
 import (
 	"bytes"
+	_ "embed"
 	"sort"
 	"strconv"
 	"strings"
@@ -11,6 +12,9 @@ import (
 	"github.com/MoeForge/moego/json"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/registry"
 )
+
+//go:embed astra_client.json
+var astraClientJSON []byte
 
 type codexClientModelsPayload struct {
 	Models []map[string]any `json:"models"`
@@ -250,6 +254,13 @@ func loadCodexClientModelTemplatesSnapshot(raw []byte, revision uint64) (map[str
 	var defaultTemplate map[string]any
 	if err == nil {
 		templates = make(map[string]map[string]any, len(payload.Models))
+		// Insert first so a native template from the server always wins.
+		var fallback map[string]any
+		if errFallback := json.Unmarshal(astraClientJSON, &fallback); errFallback != nil {
+			return nil, nil, errFallback
+		}
+		delete(fallback, "supports_decisions")
+		templates["gpt-6.3-astra"] = fallback
 		for _, model := range payload.Models {
 			slug := strings.TrimSpace(stringModelValue(model, "slug"))
 			if slug == "" {
@@ -912,6 +923,12 @@ func normalizeCodexClientReasoningLevel(rawLevel string, clientVersion string) s
 		}
 		return level
 	}
+	if level == "persistent" {
+		if cmp, ok := compareDottedVersions(strings.TrimSpace(clientVersion), "0.177.1"); ok && cmp < 0 {
+			return ""
+		}
+		return level
+	}
 	if _, ok := codexClientAllowedReasoningLevels[level]; !ok {
 		return ""
 	}
@@ -999,6 +1016,8 @@ func codexClientReasoningDescription(level string) string {
 		return "Greater reasoning depth for complex problems"
 	case "xhigh":
 		return "Extra high reasoning depth for complex problems"
+	case "persistent":
+		return "Keep working on long-running tasks"
 	case "max":
 		return "Maximum available reasoning depth for complex problems"
 	default:

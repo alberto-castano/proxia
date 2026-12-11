@@ -194,6 +194,24 @@ func mergeProviderNames(existing, incoming []string) []string {
 	return merged
 }
 
+//go:embed models/astra_paid.json
+var astraPaidJSON []byte
+
+// Keep the fallback across catalog refreshes without overriding upstream metadata.
+func addAstraFallback(data *staticModelsJSON) error {
+	for _, tier := range []*[]*ModelInfo{&data.CodexPlus, &data.CodexPro, &data.CodexTeam} {
+		if len(*tier) == 0 || findStaticModel(*tier, "gpt-6.3-astra") != nil {
+			continue
+		}
+		var model ModelInfo
+		if err := json.Unmarshal(astraPaidJSON, &model); err != nil {
+			return fmt.Errorf("decode Astra fallback: %w", err)
+		}
+		*tier = append(*tier, &model)
+	}
+	return nil
+}
+
 func loadModelsFromBytes(data []byte, source string) error {
 	var parsed staticModelsJSON
 	if err := json.Unmarshal(data, &parsed); err != nil {
@@ -203,6 +221,9 @@ func loadModelsFromBytes(data []byte, source string) error {
 		return fmt.Errorf("%s: validate models catalog: %w", source, err)
 	}
 
+	if err := addAstraFallback(&parsed); err != nil {
+		return err
+	}
 	modelsCatalogStore.mu.Lock()
 	modelsCatalogStore.data = &parsed
 	modelsCatalogStore.mu.Unlock()

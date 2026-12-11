@@ -1,4 +1,8 @@
-# CLI Proxy API
+# Proxia
+
+Proxia is a fork of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) with GPT-6.3-Astra catalog support for Codex Plus, Pro and Team. It uses the real model ID and requires upstream access. Remote catalog entries take precedence. The [fallback metadata](https://github.com/mobilyze-llc/CLIProxyAPI/pull/47) comes from mobilyze-llc/CLIProxyAPI at `836203a7`. The upstream executable and Go module names are retained for compatibility.
+
+## CLI Proxy API
 
 English | [中文](README_CN.md) | [日本語](README_JA.md)
 
