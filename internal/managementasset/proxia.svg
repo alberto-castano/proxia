@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Proxia">
+  <defs>
+    <linearGradient id="tile" x2=".8" y2="1">
+      <stop stop-color="#23284e"/><stop offset="1" stop-color="#090e21"/>
+    </linearGradient>
+    <linearGradient id="loop" x1="0" y1=".1" x2=".9" y2=".8">
+      <stop stop-color="#ad99ff"/><stop offset=".48" stop-color="#7e8dff"/><stop offset="1" stop-color="#4ccaff"/>
+    </linearGradient>
+    <linearGradient id="stem" x1=".8" y1="0" x2=".2" y2="1">
+      <stop stop-color="#77ffdf"/><stop offset="1" stop-color="#2ab9ed"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#tile)" stroke="#8496e0" stroke-opacity=".35" stroke-width="2"/>
+  <path fill="url(#loop)" d="M25 47 45 27a10 10 0 0 1 7-3h24a29 29 0 0 1 0 58H56l20-20a9 9 0 1 0 0-18H52a12 12 0 0 0-8.5 3.5L25 66Z"/>
+  <path fill="url(#stem)" d="M25 77 48 54a9 9 0 0 1 6.4-2.6H75L45 81.5V93l-20 17Z"/>
+</svg>
