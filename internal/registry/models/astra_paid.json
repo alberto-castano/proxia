@@ -18,7 +18,9 @@
       "medium",
       "high",
       "xhigh",
-      "max",
+      "max"
+    ],
+    "modes": [
       "ultra",
       "persistent"
     ]
